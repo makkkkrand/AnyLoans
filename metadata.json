@@ -1,0 +1,7 @@
+{
+  "name": "Any Loans - Your Support System",
+  "description": "Multi-platform financial support available on Web, Android, and Windows via PWA technology.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
