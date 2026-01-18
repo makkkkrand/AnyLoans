@@ -15,6 +15,11 @@ const ContactSchema = new mongoose.Schema({
       'Please add a valid email',
     ],
   },
+  subject: {
+    type: String,
+    enum: ['Enquiry', 'Suggestion'],
+    default: 'Enquiry',
+  },
   message: {
     type: String,
     required: [true, 'Please add a message'],

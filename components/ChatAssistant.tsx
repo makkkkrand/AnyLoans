@@ -30,7 +30,6 @@ const ChatAssistant: React.FC = () => {
     try {
       const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
       
-      // Build knowledge base from config for the AI
       const loanInfo = SITE_CONFIG.loans.map(l => `- ${l.title}: ${l.rate} (${l.desc})`).join('\n');
       
       const response = await ai.models.generateContent({
@@ -64,7 +63,7 @@ const ChatAssistant: React.FC = () => {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="w-16 h-16 sahara-bg-brown text-white rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-transform"
+          className="w-16 h-16 brand-bg-primary text-white rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-transform"
         >
           <MessageSquare size={28} />
         </button>
@@ -73,7 +72,7 @@ const ChatAssistant: React.FC = () => {
       {isOpen && (
         <div className="w-[350px] sm:w-[400px] h-[500px] bg-white rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-gray-100">
           {/* Header */}
-          <div className="sahara-bg-brown p-5 text-white flex justify-between items-center">
+          <div className="brand-bg-primary p-5 text-white flex justify-between items-center">
             <div className="flex items-center space-x-3">
               <div className="bg-white/20 p-2 rounded-lg">
                 <Bot size={24} />
@@ -94,7 +93,7 @@ const ChatAssistant: React.FC = () => {
               <div key={idx} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`max-w-[85%] p-3 rounded-2xl text-sm ${
                   m.role === 'user' 
-                  ? 'bg-sahara-bg-brown text-white rounded-tr-none' 
+                  ? 'brand-bg-primary text-white rounded-tr-none' 
                   : 'bg-white border border-gray-100 text-[#2D2926] rounded-tl-none shadow-sm'
                 }`}>
                   {m.text}
@@ -120,12 +119,12 @@ const ChatAssistant: React.FC = () => {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
               placeholder="Ask me anything about loans..."
-              className="flex-grow bg-gray-50 border border-gray-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sahara-brown/50"
+              className="flex-grow bg-gray-50 border border-gray-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/50"
             />
             <button
               onClick={handleSendMessage}
               disabled={isLoading || !input.trim()}
-              className="w-10 h-10 sahara-bg-brown text-white rounded-full flex items-center justify-center hover:opacity-90 disabled:opacity-50 transition-all"
+              className="w-10 h-10 brand-bg-primary text-white rounded-full flex items-center justify-center hover:opacity-90 disabled:opacity-50 transition-all"
             >
               <Send size={18} />
             </button>

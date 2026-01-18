@@ -1,6 +1,6 @@
 
 export const SITE_CONFIG = {
-  brandName: "Sahara Loans",
+  brandName: "Any Loans",
   tagline: "Your Support System",
   location: "Serving Across India",
   regulation: "Regulated by RBI",

@@ -24,7 +24,7 @@ const Hero: React.FC = () => {
 
           <div className="flex flex-wrap justify-center gap-4">
             {SITE_CONFIG.loans.slice(0, 3).map((loan) => (
-              <button key={loan.id} className="px-8 py-3 sahara-bg-brown text-white rounded-full text-lg font-medium shadow-lg hover:opacity-90 transform hover:scale-105 transition-all">
+              <button key={loan.id} className="px-8 py-3 brand-bg-primary text-white rounded-full text-lg font-medium shadow-lg hover:opacity-90 transform hover:scale-105 transition-all">
                 {loan.title}
               </button>
             ))}

@@ -1,7 +1,7 @@
 
 {
-  "name": "Sahara Loans",
-  "short_name": "Sahara",
+  "name": "Any Loans",
+  "short_name": "AnyLoans",
   "description": "Your Multi-Platform Financial Support System",
   "start_url": "/",
   "display": "standalone",

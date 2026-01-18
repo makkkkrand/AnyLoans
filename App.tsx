@@ -7,32 +7,37 @@ import LoanTypes from './components/LoanTypes';
 import AppDownloads from './components/AppDownloads';
 import ChatAssistant from './components/ChatAssistant';
 import Footer from './components/Footer';
+import ApplicationForm from './components/ApplicationForm';
+import AdminDashboard from './components/AdminDashboard';
 import { SITE_CONFIG } from './config';
 
 const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState('Home');
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [selectedLoan, setSelectedLoan] = useState<string | undefined>();
+  const [formData, setFormData] = useState({ name: '', email: '', message: '', subject: 'Enquiry' });
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+
+  const handleApplyClick = (loanTitle: string) => {
+    setSelectedLoan(loanTitle);
+    setActiveTab('Apply');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus('loading');
 
     try {
-      // Use the configurable apiBaseUrl
       const apiUrl = `${SITE_CONFIG.apiBaseUrl}/api/contact`;
-      
       const response = await fetch(apiUrl, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
 
       if (response.ok) {
         setStatus('success');
-        setFormData({ name: '', email: '', message: '' });
+        setFormData({ name: '', email: '', message: '', subject: 'Enquiry' });
         setTimeout(() => setStatus('idle'), 5000);
       } else {
         setStatus('error');
@@ -55,13 +60,30 @@ const App: React.FC = () => {
             <AppDownloads />
           </>
         )}
-        {activeTab === 'Loan Types' && <LoanTypes />}
+        
+        {activeTab === 'Loan Types' && (
+          <LoanTypes onApplyClick={handleApplyClick} />
+        )}
+        
+        {activeTab === 'Apply' && (
+          <ApplicationForm 
+            initialLoanType={selectedLoan} 
+            onSuccess={() => {
+              setSelectedLoan(undefined);
+              setActiveTab('Home');
+            }} 
+          />
+        )}
+
+        {activeTab === 'Admin' && <AdminDashboard />}
+
         {activeTab === 'How It Works' && <Process showTitle={true} />}
         {activeTab === 'Apps' && <AppDownloads />}
+        
         {activeTab === 'Testimonials' && (
           <section className="py-20 bg-white">
             <div className="max-w-4xl mx-auto px-4 text-center">
-              <h2 className="text-3xl font-bold mb-12 sahara-brown">What Our Clients Say</h2>
+              <h2 className="text-3xl font-bold mb-12 brand-primary">What Our Clients Say</h2>
               <div className="grid md:grid-cols-2 gap-8 text-left">
                 {[
                   { name: "Rajesh Kumar", text: `${SITE_CONFIG.brandName} helped me get my small business running within a week. The process was incredibly smooth.`, role: "Business Owner" },
@@ -77,10 +99,11 @@ const App: React.FC = () => {
             </div>
           </section>
         )}
+        
         {activeTab === 'Contact' && (
           <section className="py-20">
             <div className="max-w-xl mx-auto px-4 bg-white p-10 rounded-3xl shadow-lg border border-gray-100">
-              <h2 className="text-3xl font-bold mb-6 text-center sahara-brown">Get In Touch</h2>
+              <h2 className="text-3xl font-bold mb-6 text-center brand-primary">Get In Touch</h2>
               
               {status === 'success' && (
                 <div className="mb-6 p-4 bg-green-50 text-green-700 rounded-xl border border-green-200 text-center animate-pulse">
@@ -96,13 +119,24 @@ const App: React.FC = () => {
 
               <form className="space-y-4" onSubmit={handleContactSubmit}>
                 <div>
+                  <label className="block text-sm font-medium text-gray-700">Type of Inquiry</label>
+                  <select 
+                    className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md outline-none"
+                    value={formData.subject}
+                    onChange={(e) => setFormData({...formData, subject: e.target.value})}
+                  >
+                    <option value="Enquiry">General Enquiry</option>
+                    <option value="Suggestion">Suggestion / Feedback</option>
+                  </select>
+                </div>
+                <div>
                   <label className="block text-sm font-medium text-gray-700">Name</label>
                   <input 
                     type="text" 
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({...formData, name: e.target.value})}
-                    className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-sahara-brown focus:border-sahara-brown" 
+                    className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-brand-primary focus:border-brand-primary outline-none" 
                     placeholder="Your Name" 
                   />
                 </div>
@@ -113,7 +147,7 @@ const App: React.FC = () => {
                     required
                     value={formData.email}
                     onChange={(e) => setFormData({...formData, email: e.target.value})}
-                    className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md" 
+                    className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-brand-primary focus:border-brand-primary outline-none" 
                     placeholder="you@example.com" 
                   />
                 </div>
@@ -124,14 +158,14 @@ const App: React.FC = () => {
                     required
                     value={formData.message}
                     onChange={(e) => setFormData({...formData, message: e.target.value})}
-                    className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md" 
+                    className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-brand-primary focus:border-brand-primary outline-none" 
                     placeholder="How can we help you?"
                   ></textarea>
                 </div>
                 <button 
                   type="submit"
                   disabled={status === 'loading'}
-                  className={`w-full sahara-bg-brown text-white py-3 rounded-full font-medium transition-all flex items-center justify-center ${status === 'loading' ? 'opacity-70 cursor-not-allowed' : 'hover:opacity-90'}`}
+                  className={`w-full brand-bg-primary text-white py-3 rounded-full font-medium transition-all flex items-center justify-center ${status === 'loading' ? 'opacity-70 cursor-not-allowed' : 'hover:opacity-90'}`}
                 >
                   {status === 'loading' ? 'Processing...' : 'Send Message'}
                 </button>
@@ -141,7 +175,7 @@ const App: React.FC = () => {
         )}
       </main>
 
-      <ChatAssistant />
+      {activeTab !== 'Admin' && <ChatAssistant />}
       <Footer />
     </div>
   );

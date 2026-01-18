@@ -9,17 +9,17 @@ interface ProcessProps {
 const Process: React.FC<ProcessProps> = ({ showTitle = true }) => {
   const steps = [
     {
-      icon: <Search className="w-10 h-10 sahara-brown" />,
+      icon: <Search className="w-10 h-10 brand-primary" />,
       title: "1. Apply Online",
       desc: "Fast and easy application process from the comfort of your home."
     },
     {
-      icon: <FileCheck className="w-10 h-10 sahara-brown" />,
+      icon: <FileCheck className="w-10 h-10 brand-primary" />,
       title: "2. Quick Approval",
       desc: "Instant digital verification with minimal documentation."
     },
     {
-      icon: <Handshake className="w-10 h-10 sahara-brown" />,
+      icon: <Handshake className="w-10 h-10 brand-primary" />,
       title: "3. Funds Disbursed",
       desc: "Get funds directly in your bank account within 24 hours."
     }
@@ -29,7 +29,7 @@ const Process: React.FC<ProcessProps> = ({ showTitle = true }) => {
     <section className="py-20 bg-[#FDFBF7]">
       <div className="max-w-5xl mx-auto px-4">
         {showTitle && (
-          <h2 className="text-3xl font-bold text-center text-[#2D2926] mb-16 sahara-brown">
+          <h2 className="text-3xl font-bold text-center text-[#2D2926] mb-16 brand-primary">
             Simple Steps to Financial Aid
           </h2>
         )}

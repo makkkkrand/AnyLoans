@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'sahara-v1';
+const CACHE_NAME = 'any-loans-v1';
 const assets = ['/', '/index.html'];
 
 self.addEventListener('install', (e) => {
