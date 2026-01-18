@@ -7,6 +7,7 @@ import Staff from './Staff.model';
 import LoanApplication from './LoanApplication.model';
 import Contact from './Contact.model';
 import AuditLog from './AuditLog.model';
+import Testimonial from './Testimonial.model';
 
 dotenv.config();
 
@@ -15,14 +16,15 @@ const seedData = async () => {
     console.log('🚀 Starting Database Seeding...');
     await connectDB();
 
-    // 1. Clear existing data (Optional: Remove if you want to keep existing)
+    // 1. Clear existing data
     console.log('🧹 Clearing existing collections...');
     await Promise.all([
       Admin.deleteMany({}),
       Staff.deleteMany({}),
       LoanApplication.deleteMany({}),
       Contact.deleteMany({}),
-      AuditLog.deleteMany({})
+      AuditLog.deleteMany({}),
+      Testimonial.deleteMany({})
     ]);
 
     // 2. Seed Admin
@@ -66,14 +68,37 @@ const seedData = async () => {
       status: 'New'
     });
 
-    // 6. Seed Audit Log
+    // 6. Seed Testimonials
+    console.log('🌟 Seeding Testimonials...');
+    await Testimonial.create([
+      {
+        name: 'Rajesh Kumar',
+        role: 'Small Business Owner',
+        text: 'Any Loans helped me get my small business running within a week. The process was incredibly smooth and transparent.',
+        rating: 5
+      },
+      {
+        name: 'Priya Singh',
+        role: 'New Homeowner',
+        text: 'The home loan rates were very competitive. Truly a support system for my family when we needed it most.',
+        rating: 5
+      },
+      {
+        name: 'Amit Verma',
+        role: 'Tech Professional',
+        text: 'Minimal documentation and lightning-fast approval. The best digital lending experience in India.',
+        rating: 4
+      }
+    ]);
+
+    // 7. Seed Audit Log
     console.log('📜 Seeding Initial Audit Log...');
     await AuditLog.create({
       admin: 'system',
       action: 'Database Initialized',
       targetType: 'Staff',
       targetId: staff._id,
-      details: 'System-wide seed data successfully deployed.'
+      details: 'System-wide seed data successfully deployed including default testimonials.'
     });
 
     console.log('\n✅ Seeding Completed Successfully!');

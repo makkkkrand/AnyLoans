@@ -12,7 +12,7 @@ import AdminDashboard from './components/AdminDashboard';
 import EMICalculator from './components/EMICalculator';
 import FAQ from './components/FAQ';
 import { SITE_CONFIG } from './config';
-import { WifiOff } from 'lucide-react';
+import { WifiOff, Star } from 'lucide-react';
 
 const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState('Home');
@@ -21,6 +21,10 @@ const App: React.FC = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '', subject: 'Enquiry' });
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [testimonials, setTestimonials] = useState<any[]>([
+    { name: "Rajesh Kumar", text: `${SITE_CONFIG.brandName} helped me get my small business running within a week. The process was incredibly smooth.`, role: "Business Owner", rating: 5 },
+    { name: "Priya Singh", text: "The home loan rates were very competitive. Truly a support system for my family.", role: "Homeowner", rating: 5 }
+  ]);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -29,11 +33,26 @@ const App: React.FC = () => {
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
+    // Fetch dynamic testimonials on mount
+    fetchTestimonials();
+
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
   }, []);
+
+  const fetchTestimonials = async () => {
+    try {
+      const response = await fetch(`${SITE_CONFIG.apiBaseUrl}/api/testimonials`);
+      const json = await response.json();
+      if (json.success && json.data.length > 0) {
+        setTestimonials(json.data);
+      }
+    } catch (e) {
+      console.warn('Could not fetch testimonials, using defaults.');
+    }
+  };
 
   const handleApplyClick = (loanTitle: string, amount?: number) => {
     setSelectedLoan(loanTitle);
@@ -112,17 +131,25 @@ const App: React.FC = () => {
         
         {activeTab === 'Testimonials' && (
           <section className="py-20 bg-white">
-            <div className="max-w-4xl mx-auto px-4 text-center">
-              <h2 className="text-3xl font-bold mb-12 brand-primary">What Our Clients Say</h2>
-              <div className="grid md:grid-cols-2 gap-8 text-left">
-                {[
-                  { name: "Rajesh Kumar", text: `${SITE_CONFIG.brandName} helped me get my small business running within a week. The process was incredibly smooth.`, role: "Business Owner" },
-                  { name: "Priya Singh", text: "The home loan rates were very competitive. Truly a support system for my family.", role: "Homeowner" }
-                ].map((t, idx) => (
-                  <div key={idx} className="p-8 border border-gray-100 rounded-2xl shadow-sm bg-[#FDFBF7]">
-                    <p className="text-gray-600 italic mb-4 text-lg">"{t.text}"</p>
-                    <div className="font-semibold text-[#2D2926]">{t.name}</div>
-                    <div className="text-sm text-gray-500">{t.role}</div>
+            <div className="max-w-6xl mx-auto px-4 text-center">
+              <h2 className="text-4xl font-black mb-4 brand-primary brand-font">What Our Clients Say</h2>
+              <p className="text-gray-500 mb-16 max-w-2xl mx-auto font-medium">Real stories from real people who achieved their financial goals with {SITE_CONFIG.brandName}.</p>
+              
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 text-left">
+                {testimonials.map((t, idx) => (
+                  <div key={idx} className="p-8 border border-gray-100 rounded-[2rem] shadow-sm bg-[#FDFBF7] flex flex-col justify-between hover:shadow-xl hover:scale-[1.02] transition-all">
+                    <div>
+                      <div className="flex space-x-1 mb-6">
+                        {[...Array(t.rating || 5)].map((_, i) => (
+                          <Star key={i} size={14} className="fill-brand-primary text-brand-primary" />
+                        ))}
+                      </div>
+                      <p className="text-gray-700 italic mb-6 text-lg leading-relaxed font-medium">"{t.text}"</p>
+                    </div>
+                    <div className="pt-6 border-t border-gray-200/50">
+                      <div className="font-black text-[#2D2926] text-sm uppercase tracking-wider">{t.name}</div>
+                      <div className="text-[10px] font-black text-brand-primary/60 uppercase tracking-widest mt-1">{t.role}</div>
+                    </div>
                   </div>
                 ))}
               </div>

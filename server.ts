@@ -10,6 +10,7 @@ import Admin from './Admin.model';
 import Staff from './Staff.model';
 import AuditLog from './AuditLog.model';
 import PushSubscription from './PushSubscription.model';
+import Testimonial from './Testimonial.model';
 
 const app = express();
 
@@ -77,6 +78,15 @@ const sendPushNotification = async (email: string, title: string, body: string) 
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'active', timestamp: new Date() });
+});
+
+app.get('/api/testimonials', async (req, res) => {
+  try {
+    const testimonials = await Testimonial.find().sort({ createdAt: -1 });
+    res.status(200).json({ success: true, data: testimonials });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Fetch failed' });
+  }
 });
 
 app.get('/api/notifications/vapid-public-key', (req, res) => {
@@ -213,7 +223,8 @@ app.get('/api/admin/data', async (req, res) => {
     const contacts = await Contact.find().sort({ createdAt: -1 });
     const staff = await Staff.find().sort({ createdAt: -1 });
     const auditLogs = await AuditLog.find().sort({ timestamp: -1 }).limit(100);
-    res.status(200).json({ success: true, data: { applications, contacts, staff, auditLogs } });
+    const testimonials = await Testimonial.find().sort({ createdAt: -1 });
+    res.status(200).json({ success: true, data: { applications, contacts, staff, auditLogs, testimonials } });
   } catch (error) {
     res.status(500).json({ success: false, error: 'Fetch failed' });
   }

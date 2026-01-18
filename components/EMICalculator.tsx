@@ -89,13 +89,13 @@ const EMICalculator: React.FC<EMICalculatorProps> = ({ onApply }) => {
                 <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center">
                   <IndianRupee size={14} className="mr-2 text-brand-primary" /> Desired Principal
                 </label>
-                <div className="relative w-full sm:w-72">
+                <div className="relative w-full sm:w-80">
                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-primary font-black text-xl">₹</span>
                    <input 
                     type="number" 
                     value={amount} 
                     onChange={(e) => setAmount(Math.min(100000000, Number(e.target.value)))}
-                    className="w-full bg-white border border-gray-200 rounded-2xl pl-10 pr-4 py-4 text-right font-black text-gray-900 text-2xl outline-none focus:ring-4 focus:ring-brand-primary/5 shadow-sm transition-all"
+                    className="w-full bg-white border border-gray-200 rounded-2xl pl-12 pr-6 py-4 text-right font-black text-gray-900 text-2xl outline-none focus:ring-4 focus:ring-brand-primary/5 shadow-sm transition-all"
                    />
                 </div>
               </div>
@@ -124,9 +124,9 @@ const EMICalculator: React.FC<EMICalculatorProps> = ({ onApply }) => {
                       value={rate} 
                       step="0.1"
                       onChange={(e) => setRate(Math.min(30, Number(e.target.value)))}
-                      className="bg-white border border-gray-200 rounded-xl px-4 py-2 text-right font-black text-gray-900 w-32 outline-none focus:ring-4 focus:ring-brand-primary/5"
+                      className="bg-white border border-gray-200 rounded-xl pl-4 pr-16 py-2 text-right font-black text-gray-900 w-40 outline-none focus:ring-4 focus:ring-brand-primary/5"
                      />
-                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs">% p.a.</span>
+                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 font-black text-[10px] uppercase tracking-tighter">% p.a.</span>
                   </div>
                 </div>
                 <input 
@@ -146,9 +146,9 @@ const EMICalculator: React.FC<EMICalculatorProps> = ({ onApply }) => {
                       type="number" 
                       value={tenure} 
                       onChange={(e) => setTenure(Math.min(40, Number(e.target.value)))}
-                      className="bg-white border border-gray-200 rounded-xl px-4 py-2 text-right font-black text-gray-900 w-32 outline-none focus:ring-4 focus:ring-brand-primary/5"
+                      className="bg-white border border-gray-200 rounded-xl pl-4 pr-12 py-2 text-right font-black text-gray-900 w-32 outline-none focus:ring-4 focus:ring-brand-primary/5"
                      />
-                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs">YRS</span>
+                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 font-black text-[10px] uppercase tracking-tighter">YRS</span>
                   </div>
                 </div>
                 <input 
