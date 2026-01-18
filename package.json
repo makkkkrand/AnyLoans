@@ -1,26 +1,34 @@
+
 {
-  "name": "any-loans---your-support-system",
-  "private": true,
-  "version": "0.0.0",
+  "name": "any-loans",
+  "version": "1.0.0",
+  "description": "Multi-platform financial support system",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "start": "concurrently \"npm run backend\" \"npm run frontend\"",
+    "backend": "tsx server.ts",
+    "frontend": "vite",
+    "db:seed": "tsx seed.ts",
+    "install-all": "npm install"
   },
   "dependencies": {
-    "lucide-react": "^0.562.0",
-    "react-dom": "^19.2.3",
-    "react": "^19.2.3",
     "@google/genai": "^1.37.0",
-    "express": "^5.2.1",
-    "mongoose": "^9.1.4",
-    "cors": "^2.8.5"
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.9.5",
+    "multer": "^1.4.5-lts.1",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
-    "@types/node": "^22.14.0",
-    "@vitejs/plugin-react": "^5.0.0",
-    "typescript": "~5.8.2",
-    "vite": "^6.2.0"
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.11",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "@types/express": "^5.0.0",
+    "@types/cors": "^2.8.17",
+    "@types/multer": "^1.4.12"
   }
 }

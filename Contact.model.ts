@@ -25,6 +25,11 @@ const ContactSchema = new mongoose.Schema({
     required: [true, 'Please add a message'],
     maxlength: [1000, 'Message cannot be more than 1000 characters'],
   },
+  status: {
+    type: String,
+    enum: ['New', 'In Progress', 'Resolved'],
+    default: 'New',
+  },
   createdAt: {
     type: Date,
     default: Date.now,

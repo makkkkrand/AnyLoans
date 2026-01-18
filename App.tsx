@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import Process from './components/Process';
@@ -9,16 +9,35 @@ import ChatAssistant from './components/ChatAssistant';
 import Footer from './components/Footer';
 import ApplicationForm from './components/ApplicationForm';
 import AdminDashboard from './components/AdminDashboard';
+import EMICalculator from './components/EMICalculator';
+import FAQ from './components/FAQ';
 import { SITE_CONFIG } from './config';
+import { WifiOff } from 'lucide-react';
 
 const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState('Home');
   const [selectedLoan, setSelectedLoan] = useState<string | undefined>();
+  const [selectedAmount, setSelectedAmount] = useState<number | undefined>();
   const [formData, setFormData] = useState({ name: '', email: '', message: '', subject: 'Enquiry' });
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
 
-  const handleApplyClick = (loanTitle: string) => {
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  const handleApplyClick = (loanTitle: string, amount?: number) => {
     setSelectedLoan(loanTitle);
+    setSelectedAmount(amount);
     setActiveTab('Apply');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -50,12 +69,19 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      {!isOnline && (
+        <div className="bg-red-600 text-white text-xs py-2 px-4 flex items-center justify-center space-x-2 sticky top-0 z-[60] animate-pulse">
+          <WifiOff size={14} />
+          <span className="font-bold uppercase tracking-widest">You are currently offline. Core features remain accessible.</span>
+        </div>
+      )}
+
       <Header activeTab={activeTab} setActiveTab={setActiveTab} />
       
       <main className="flex-grow">
         {activeTab === 'Home' && (
           <>
-            <Hero />
+            <Hero onLoanClick={(loan) => handleApplyClick(loan)} />
             <Process />
             <AppDownloads />
           </>
@@ -68,16 +94,20 @@ const App: React.FC = () => {
         {activeTab === 'Apply' && (
           <ApplicationForm 
             initialLoanType={selectedLoan} 
+            initialAmount={selectedAmount}
             onSuccess={() => {
               setSelectedLoan(undefined);
+              setSelectedAmount(undefined);
               setActiveTab('Home');
             }} 
           />
         )}
 
+        {activeTab === 'EMI Calc' && (
+          <EMICalculator onApply={(type, amount) => handleApplyClick(type, amount)} />
+        )}
+        {activeTab === 'FAQ' && <FAQ />}
         {activeTab === 'Admin' && <AdminDashboard />}
-
-        {activeTab === 'How It Works' && <Process showTitle={true} />}
         {activeTab === 'Apps' && <AppDownloads />}
         
         {activeTab === 'Testimonials' && (

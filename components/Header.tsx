@@ -8,12 +8,20 @@ interface HeaderProps {
 }
 
 const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab }) => {
-  const tabs = ['Home', 'Loan Types', 'How It Works', 'Apps', 'Testimonials', 'Contact', 'Admin'];
+  const tabs = [
+    'Home', 
+    'Loan Types', 
+    'Apply', 
+    'EMI Calc',
+    'Testimonials', 
+    'FAQ',
+    'Contact', 
+    'Admin'
+  ];
 
   return (
-    <header className="pt-8 pb-4 bg-[#FDFBF7] sticky top-0 z-40">
+    <header className="pt-8 pb-4 bg-[#FDFBF7] sticky top-0 z-40 shadow-sm border-b border-gray-50">
       <div className="flex flex-col items-center">
-        {/* Logo Section */}
         <div className="flex flex-col items-center mb-6">
           <div className="flex items-center space-x-2">
             <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="brand-primary">
@@ -28,13 +36,12 @@ const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab }) => {
           </div>
         </div>
 
-        {/* Navigation Section */}
-        <nav className="flex space-x-6 md:space-x-12 border-t border-gray-100 pt-4 w-full justify-center px-4 overflow-x-auto whitespace-nowrap bg-[#FDFBF7]/80 backdrop-blur-sm">
+        <nav className="flex space-x-6 md:space-x-10 pt-4 w-full justify-center px-4 overflow-x-auto whitespace-nowrap bg-[#FDFBF7]/80 backdrop-blur-sm custom-scrollbar">
           {tabs.map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`text-sm md:text-base font-medium transition-all relative pb-2 ${
+              className={`text-sm md:text-base font-semibold transition-all relative pb-2 ${
                 activeTab === tab 
                 ? 'text-[#2D2926]' 
                 : 'text-gray-500 hover:text-brand-primary'
@@ -42,7 +49,7 @@ const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab }) => {
             >
               {tab}
               {activeTab === tab && (
-                <span className="absolute bottom-0 left-0 w-full h-[2px] brand-bg-primary rounded-full"></span>
+                <span className="absolute bottom-0 left-0 w-full h-[3px] brand-bg-primary rounded-full"></span>
               )}
             </button>
           ))}

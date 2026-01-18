@@ -1,112 +1,223 @@
+
 import express from 'express';
 import cors from 'cors';
+import webpush from 'web-push';
+import multer from 'multer';
 import connectDB from './database';
 import Contact from './Contact.model';
 import LoanApplication from './LoanApplication.model';
 import Admin from './Admin.model';
+import Staff from './Staff.model';
+import AuditLog from './AuditLog.model';
+import PushSubscription from './PushSubscription.model';
 
 const app = express();
 
-// Hostinger/Production: Trust proxy allows Express to work correctly behind load balancers/SSL
-app.set('trust proxy', 1);
-
-// Connect to MongoDB Cluster
-connectDB().then(async () => {
-  // Seed default admin if none exists
-  const adminCount = await Admin.countDocuments();
-  if (adminCount === 0) {
-    console.log('Seeding default admin account...');
-    await Admin.create({
-      username: 'admin',
-      password: 'admin123'
-    });
-    console.log('Default admin created: admin / admin123');
-  }
-}).catch(err => {
-  console.error("Critical: Database connection failed on startup.");
+const upload = multer({ 
+  limits: { fileSize: 5 * 1024 * 1024 },
+  storage: multer.memoryBuffer()
 });
 
-// Middleware
+const publicVapidKey = 'BJthRQ5mrd6L7pS3dVVpt2S3m-X_8vjY9vjX-vjY9vjX-vjY9vjX-vjY9vjX-vjY9vjX-vjY9vjX-vjY9vjX-vjY9vjX-vjY9vjX-vjY9vjX-vjY9vjX-vjY9vjX';
+const privateVapidKey = 'placeholder-private-key-should-be-generated-and-kept-secure';
+
+try {
+  webpush.setVapidDetails(
+    'mailto:support@anyloans.com',
+    process.env.VAPID_PUBLIC_KEY || publicVapidKey,
+    process.env.VAPID_PRIVATE_KEY || privateVapidKey
+  );
+} catch (e: any) {
+  console.warn('WebPush setup failed.', e.message);
+}
+
+app.set('trust proxy', 1);
+
+connectDB().then(async () => {
+  const adminCount = await Admin.countDocuments();
+  if (adminCount === 0) {
+    await Admin.create({ username: 'admin', password: 'admin123' });
+  }
+}).catch(err => {
+  console.error("Critical: Database connection failed.");
+});
+
 app.use(cors() as any);
 app.use(express.json() as any);
 
-// Server Health Check
+const uploadToGoogleDrive = async (file: any): Promise<string> => {
+  console.log(`[DRIVE] Simulating upload of ${file.originalname} (${file.size} bytes)`);
+  return `https://drive.google.com/file/d/MOCK_ID_${Math.random().toString(36).substr(2, 9)}/view?usp=sharing`;
+};
+
+const createAuditLog = async (admin: string, action: string, targetType: string, targetId: any, details?: string) => {
+  try {
+    await AuditLog.create({ admin, action, targetType, targetId, details });
+  } catch (e) {
+    console.error('Audit Log failed:', e);
+  }
+};
+
+const sendPushNotification = async (email: string, title: string, body: string) => {
+  try {
+    const subscriptions = await (PushSubscription as any).find({ email: email.toLowerCase() });
+    for (const sub of subscriptions) {
+      try {
+        await webpush.sendNotification(sub.subscription, JSON.stringify({ title, body }));
+      } catch (error: any) {
+        if (error.statusCode === 404 || error.statusCode === 410) {
+          await (PushSubscription as any).findByIdAndDelete(sub._id);
+        }
+      }
+    }
+  } catch (e) {
+    console.error('Failed to send push notification:', e);
+  }
+};
+
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'active', timestamp: new Date() });
 });
 
-// Admin Login Route
+app.get('/api/notifications/vapid-public-key', (req, res) => {
+  res.status(200).json({ publicKey: process.env.VAPID_PUBLIC_KEY || publicVapidKey });
+});
+
+app.post('/api/notifications/subscribe', async (req, res) => {
+  try {
+    const { email, subscription } = req.body;
+    await (PushSubscription as any).findOneAndUpdate(
+      { 'subscription.endpoint': subscription.endpoint },
+      { email: email.toLowerCase(), subscription },
+      { upsert: true, new: true }
+    );
+    res.status(201).json({ success: true });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Subscription failed' });
+  }
+});
+
 app.post('/api/admin/login', async (req, res) => {
   try {
     const { username, password } = req.body;
-    // Fix: Cast filter object to any to resolve TypeScript mismatch with Mongoose Query type inference
     const admin = await Admin.findOne({ username, password } as any);
-    
     if (admin) {
-      res.status(200).json({ 
-        success: true, 
-        token: 'simulated-jwt-token-' + admin._id,
-        user: { username: admin.username } 
-      });
+      res.status(200).json({ success: true, token: 'simulated-token', user: { username: admin.username } });
     } else {
-      res.status(401).json({ success: false, error: 'Invalid username or password' });
+      res.status(401).json({ success: false, error: 'Invalid credentials' });
     }
   } catch (error) {
     res.status(500).json({ success: false, error: 'Login failed' });
   }
 });
 
-// Main Contact/Enquiry Route
-app.post('/api/contact', async (req, res) => {
+app.get('/api/admin/staff', async (req, res) => {
   try {
-    const { name, email, message, subject } = req.body;
-    if (!name || !email || !message) {
-      return res.status(400).json({ success: false, error: 'Please provide all fields' });
-    }
-    const contact = await Contact.create({ name, email, message, subject: subject || 'Enquiry' });
-    res.status(201).json({ success: true, message: 'Inquiry received', data: { id: contact._id } });
+    const staff = await Staff.find().sort({ createdAt: -1 });
+    res.status(200).json({ success: true, data: staff });
   } catch (error) {
-    console.error('API Error:', error);
-    res.status(500).json({ success: false, error: 'Internal Server Error' });
+    res.status(500).json({ success: false, error: 'Fetch failed' });
   }
 });
 
-// Loan Application Route
-app.post('/api/apply', async (req, res) => {
+app.post('/api/admin/staff', async (req, res) => {
   try {
-    const application = await LoanApplication.create(req.body);
-    res.status(201).json({ success: true, message: 'Application submitted successfully', data: application });
+    const staff = await Staff.create({ ...req.body, status: 'Pending Approval' });
+    await createAuditLog('admin', 'Created Staff Member', 'Staff', staff._id, `Name: ${staff.name}`);
+    res.status(201).json({ success: true, data: staff });
   } catch (error: any) {
-    console.error('Application Error:', error);
-    res.status(400).json({ success: false, error: error.message || 'Validation failed' });
+    res.status(400).json({ success: false, error: error.message });
   }
 });
 
-// Admin Update Loan Status
+app.patch('/api/admin/staff/:id', async (req, res) => {
+  try {
+    const staff: any = await (Staff as any).findByIdAndUpdate(req.params.id, req.body, { new: true });
+    if (!staff) return res.status(404).json({ success: false, error: 'Not found' });
+    await createAuditLog('admin', 'Updated Staff', 'Staff', staff._id, `Email: ${staff.email}`);
+    res.status(200).json({ success: true, data: staff });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Update failed' });
+  }
+});
+
+app.delete('/api/admin/staff/:id', async (req, res) => {
+  try {
+    const StaffModel: any = Staff;
+    await StaffModel.findByIdAndDelete(req.params.id);
+    res.status(200).json({ success: true });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Delete failed' });
+  }
+});
+
+app.post('/api/apply', upload.single('document'), async (req, res) => {
+  try {
+    let attachmentUrl = '';
+    if ((req as any).file) {
+      attachmentUrl = await uploadToGoogleDrive((req as any).file);
+    }
+
+    const application = await LoanApplication.create({
+      ...req.body,
+      attachmentUrl
+    });
+
+    res.status(201).json({ success: true, data: application });
+  } catch (error: any) {
+    res.status(400).json({ success: false, error: error.message });
+  }
+});
+
 app.patch('/api/admin/application/:id', async (req, res) => {
   try {
-    const { status } = req.body;
-    // Fix: Cast options object to any to resolve Mongoose findByIdAndUpdate overload selection issues in TypeScript
-    const application = await LoanApplication.findByIdAndUpdate(req.params.id, { status }, { new: true } as any);
-    if (!application) return res.status(404).json({ success: false, error: 'Application not found' });
+    const application: any = await (LoanApplication as any).findByIdAndUpdate(req.params.id, req.body, { new: true });
+    if (!application) return res.status(404).json({ success: false, error: 'Not found' });
+    
+    if (req.body.status) {
+      await createAuditLog('admin', `Set Status to ${req.body.status}`, 'Loan', application._id, `Applicant: ${application.name}`);
+      await sendPushNotification(
+        application.email || 'customer@anyloans.com',
+        'Loan Application Update',
+        `Dear ${application.name}, your ${application.loanType} application has been ${req.body.status}.`
+      );
+    }
+    
     res.status(200).json({ success: true, data: application });
   } catch (error) {
     res.status(500).json({ success: false, error: 'Update failed' });
   }
 });
 
-// Admin Dashboard Data Route
+app.post('/api/contact', async (req, res) => {
+  try {
+    const contact = await Contact.create(req.body);
+    res.status(201).json({ success: true, data: contact });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Failed' });
+  }
+});
+
+app.patch('/api/admin/contact/:id', async (req, res) => {
+  try {
+    const contact: any = await (Contact as any).findByIdAndUpdate(req.params.id, req.body, { new: true });
+    res.status(200).json({ success: true, data: contact });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Update failed' });
+  }
+});
+
 app.get('/api/admin/data', async (req, res) => {
   try {
     const applications = await LoanApplication.find().sort({ appliedAt: -1 });
     const contacts = await Contact.find().sort({ createdAt: -1 });
-    res.status(200).json({ success: true, data: { applications, contacts } });
+    const staff = await Staff.find().sort({ createdAt: -1 });
+    const auditLogs = await AuditLog.find().sort({ timestamp: -1 }).limit(100);
+    res.status(200).json({ success: true, data: { applications, contacts, staff, auditLogs } });
   } catch (error) {
-    res.status(500).json({ success: false, error: 'Failed to fetch admin data' });
+    res.status(500).json({ success: false, error: 'Fetch failed' });
   }
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`🚀 Server ready on port ${PORT}`);
-});
+app.listen(PORT, () => console.log(`🚀 Server ready on port ${PORT}`));

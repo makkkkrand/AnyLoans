@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Lock, User, Loader2 } from 'lucide-react';
+import { Lock, User, Loader2, AlertCircle } from 'lucide-react';
 import { SITE_CONFIG } from '../config';
 
 interface AdminLoginProps {
@@ -12,13 +12,19 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [isFallbackMode, setIsFallbackMode] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
 
+    const hardcodedUsername = 'admin';
+    const hardcodedPassword = 'admin123';
+    const isHardcodedValid = username === hardcodedUsername && password === hardcodedPassword;
+
     try {
+      // Tier 1: Standard API Call
       const response = await fetch(`${SITE_CONFIG.apiBaseUrl}/api/admin/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -30,10 +36,21 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
       if (data.success) {
         onLoginSuccess(data.token);
       } else {
-        setError(data.error || 'Login failed. Please try again.');
+        // Tier 2 Fallback: If in Dev Mode and API says no, check hardcoded
+        if (SITE_CONFIG.devMode && isHardcodedValid) {
+          onLoginSuccess('dev-session-token');
+        } else {
+          setError(data.error || 'Login failed. Please try again.');
+        }
       }
     } catch (err) {
-      setError('Connection to server failed.');
+      // Tier 2 Fallback: If API is down (Connection Error)
+      if (SITE_CONFIG.devMode && isHardcodedValid) {
+        setIsFallbackMode(true);
+        onLoginSuccess('standalone-session-token');
+      } else {
+        setError('Server is offline. Standalone check failed.');
+      }
     } finally {
       setLoading(false);
     }
@@ -47,7 +64,14 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
             <Lock size={32} />
           </div>
           <h2 className="text-3xl font-bold text-[#2D2926]">Admin Access</h2>
-          <p className="text-gray-500 mt-2">Secure portal for authorized personnel only</p>
+          <p className="text-gray-500 mt-2">Secure portal for authorized personnel</p>
+          
+          {SITE_CONFIG.devMode && (
+            <div className="mt-4 flex items-center justify-center space-x-1.5 px-3 py-1 bg-amber-50 text-amber-700 rounded-lg text-[10px] font-bold uppercase border border-amber-100 w-fit mx-auto">
+              <AlertCircle size={10} />
+              <span>Dev Mode: Fallback Active</span>
+            </div>
+          )}
         </div>
 
         {error && (
@@ -89,16 +113,16 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
             {loading ? (
               <>
                 <Loader2 className="animate-spin mr-2" size={20} />
-                Verifying...
+                Authenticating...
               </>
             ) : (
-              'Authenticate'
+              'Verify Identity'
             )}
           </button>
         </form>
 
         <p className="mt-8 text-center text-xs text-gray-400">
-          Default credentials during setup: <span className="font-mono font-bold">admin / admin123</span>
+          System managed by {SITE_CONFIG.brandName} Operations Team
         </p>
       </div>
     </div>

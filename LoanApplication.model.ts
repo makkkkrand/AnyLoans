@@ -7,6 +7,11 @@ const LoanApplicationSchema = new mongoose.Schema({
     required: [true, 'Name is required'],
     trim: true,
   },
+  email: {
+    type: String,
+    required: [true, 'Email is required'],
+    lowercase: true,
+  },
   age: {
     type: Number,
     required: [true, 'Age is required'],
@@ -14,6 +19,10 @@ const LoanApplicationSchema = new mongoose.Schema({
   salary: {
     type: Number,
     required: [true, 'Monthly salary is required'],
+  },
+  requestedAmount: {
+    type: Number,
+    required: [true, 'Loan amount is required'],
   },
   pan: {
     type: String,
@@ -29,12 +38,25 @@ const LoanApplicationSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  attachmentUrl: {
+    type: String,
+    default: '',
+  },
   status: {
     type: String,
     enum: ['Pending', 'Approved', 'Rejected'],
     default: 'Pending',
   },
+  notes: {
+    type: String,
+    default: '',
+    trim: true,
+  },
   appliedAt: {
+    type: Date,
+    default: Date.now,
+  },
+  updatedAt: {
     type: Date,
     default: Date.now,
   },

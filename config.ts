@@ -6,9 +6,18 @@ export const SITE_CONFIG = {
   regulation: "Regulated by RBI",
   customerCount: "6.5M+",
   
-  // HOSTING DETAILS: 
-  // If your server is on the same domain, keep this as is.
-  // If your server is on a different subdomain, use: "https://api.yourdomain.com"
+  // DEVELOPMENT SETTINGS
+  devMode: true, // Enables fallback hardcoded checks if API/DB is down
+  bypassAdminLogin: true, // Skips the login screen entirely in development
+
+  // GOOGLE DRIVE INTEGRATION
+  // Folder ID where applicant documents will be stored
+  googleDrive: {
+    folderId: 'YOUR_GOOGLE_DRIVE_FOLDER_ID_HERE',
+    enabled: true // Toggle this to true once credentials are set in .env
+  },
+
+  // HOSTING DETAILS
   apiBaseUrl: window.location.hostname === 'localhost' ? 'http://localhost:5000' : '',
 
   // Customize your interest rates and descriptions here
