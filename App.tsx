@@ -7,6 +7,7 @@ import LoanTypes from './components/LoanTypes';
 import AppDownloads from './components/AppDownloads';
 import ChatAssistant from './components/ChatAssistant';
 import Footer from './components/Footer';
+import { SITE_CONFIG } from './config';
 
 const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState('Home');
@@ -18,7 +19,10 @@ const App: React.FC = () => {
     setStatus('loading');
 
     try {
-      const response = await fetch('/api/contact', {
+      // Use the configurable apiBaseUrl
+      const apiUrl = `${SITE_CONFIG.apiBaseUrl}/api/contact`;
+      
+      const response = await fetch(apiUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -60,7 +64,7 @@ const App: React.FC = () => {
               <h2 className="text-3xl font-bold mb-12 sahara-brown">What Our Clients Say</h2>
               <div className="grid md:grid-cols-2 gap-8 text-left">
                 {[
-                  { name: "Rajesh Kumar", text: "Sahara Loans helped me get my small business running within a week. The process was incredibly smooth.", role: "Business Owner" },
+                  { name: "Rajesh Kumar", text: `${SITE_CONFIG.brandName} helped me get my small business running within a week. The process was incredibly smooth.`, role: "Business Owner" },
                   { name: "Priya Singh", text: "The home loan rates were very competitive. Truly a support system for my family.", role: "Homeowner" }
                 ].map((t, idx) => (
                   <div key={idx} className="p-8 border border-gray-100 rounded-2xl shadow-sm bg-[#FDFBF7]">
@@ -86,7 +90,7 @@ const App: React.FC = () => {
 
               {status === 'error' && (
                 <div className="mb-6 p-4 bg-red-50 text-red-700 rounded-xl border border-red-200 text-center">
-                  Something went wrong. Please try again later.
+                  Something went wrong. Please check your connection or try again later.
                 </div>
               )}
 

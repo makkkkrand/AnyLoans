@@ -6,6 +6,11 @@ export const SITE_CONFIG = {
   regulation: "Regulated by RBI",
   customerCount: "6.5M+",
   
+  // HOSTING DETAILS: 
+  // If your server is on the same domain, keep this as is.
+  // If your server is on a different subdomain, use: "https://api.yourdomain.com"
+  apiBaseUrl: window.location.hostname === 'localhost' ? 'http://localhost:5000' : '',
+
   // Customize your interest rates and descriptions here
   loans: [
     { 

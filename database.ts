@@ -1,14 +1,20 @@
 
 import mongoose from 'mongoose';
 
+/**
+ * DATABASE INTEGRATION:
+ * On Hostinger, set the environment variable MONGODB_URI in your Node.js dashboard.
+ * Format: mongodb+srv://<username>:<password>@cluster.mongodb.net/sahara_loans?retryWrites=true&w=majority
+ */
 const connectDB = async () => {
+  const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/sahara_loans';
+  
   try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/sahara_loans');
-    console.log(`MongoDB Connected: ${conn.connection.host}`);
+    const conn = await mongoose.connect(uri);
+    console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
-    console.error(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
-    // Fix: Use throw instead of process.exit(1) to avoid compilation errors in environments 
-    // where the Process type is restricted or process.exit is not defined.
+    console.error(`❌ MongoDB Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    // In production, we throw to let the process manager (like PM2 on Hostinger) handle the restart
     throw error;
   }
 };

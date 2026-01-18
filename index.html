@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#A34D2F" />
-    <title>Sahara Loans - Multi-Platform Financial Support</title>
+    <title>Multi-Platform Financial Support</title>
     <link rel="manifest" href="/manifest.json" />
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,6 +51,8 @@
   <body>
     <div id="root"></div>
     <script>
+      // Automatically set the page title based on our config if needed
+      // (Though it's better to do this in the React component for SEO)
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW registration failed:', err));
